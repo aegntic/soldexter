@@ -14,7 +14,9 @@ permissions:
 jobs:
   test:
     name: Bun test suite
-    runs-on: ubuntu-latest
+    # Pin the runner: the ubuntu-latest image (26.04) has no Playwright 1.58
+    # Chromium binaries and the package's postinstall script fails on it.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - name: Checkout repository
@@ -33,11 +35,6 @@ jobs:
           restore-keys: ${{ runner.os }}-bun-
 
       - name: Install dependencies
-        env:
-          # The postinstall script downloads a Chromium build that Playwright
-          # 1.58 has no binaries for on the runner's OS release; the test suite
-          # never launches a browser, so skip the download entirely.
-          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
         run: bun install --frozen-lockfile
 
       - name: Run test suite
